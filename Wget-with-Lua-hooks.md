@@ -1,0 +1,245 @@
+Wget with Lua hooks
+===================
+You can run Wget with your Lua script with the `--lua-script` option:
+
+    wget-lua --lua-script YOURSCRIPT.lua URL
+
+If you want to add URLs to the download queue with the `get_urls` hook, you must also enable `--recursive` or `--page-requisites`.
+
+    wget-lua --lua-script YOURSCRIPT.lua --recursive URL
+    wget-lua --lua-script YOURSCRIPT.lua --page-requisites URL
+
+
+Implementing callback functions
+-------------------------------
+Your Lua script will get a `wget.callbacks` table. Implement your callback functions as fields of this object. Wget will call these functions during the download process. (You do not have to implement every function.)
+
+You can define these four functions:
+
+* `init`: called on initialization.
+* `download_child_p`: accept/reject URLs.
+* `httploop_result`: retry or continue on error.
+* `get_urls`: custom URL extraction.
+
+The names of these callback functions correspond with the functions in Wget's C code that call them.
+
+
+Useful tip
+----------
+Your script might need debugging. The `table_show.lua` library is very helpful if you want to inspect the parameter values or your own internal tables. The example script `lua-example/print_parameters.lua` uses the `table.show` function to print the parameters.
+
+
+`init`
+------
+Called during Wget initialization.
+
+    wget.callbacks.init = function()
+
+You can initialize counters and other Lua variables in this function, but it is often easier to place the initialization code at the top of the Lua script.
+
+
+`download_child_p`
+------------------
+Called at the end of Wget's accept/reject process. Define this function to add custom accept/reject rules.
+
+    wget.callbacks.download_child_p = function(urlpos, parent, depth, start_url_parsed, iri, verdict, reason)
+
+### Return value
+Return `true` to download, `false` to skip the current URL.
+
+### Parameters
+Most of the parameters to this function are tables with many fields. A selection:
+
+`urlpos` is the URL from the Wget queue that wants to download:
+* `urlpos["url"]["url"]` is the actual URL.
+* `urlpos["link_expect_html"]` is `1` for HTML links (`<a href="...">`) and `0` for other links.
+* `urlpos["link_expect_css"]` is `1` for CSS links (`<link rel="stylesheet">`) and `0` for other links.
+* `urlpos["link_inline_p"]` is `1` for inline links, the page requisites (images, CSS etc.), `0` for other links.
+
+`parent` is the parent URL that pointed to this URL:
+* `parent["url"]` is the actual URL.
+
+`depth` is the depth of the current URL: the number of hops from the initial URL.
+
+`start_url_parsed` is the URL where Wget started (the URL from the command line or URL-list input file):
+* `start_url_parsed["url"]` is the actual URL.
+
+`iri` gives Wget's URI encoding settings for this URL.
+
+`verdict` is Wget's decision for this URL:
+* `verdict == true` if Wget wants to download this URL.
+* `verdict == false` if one or more accept/reject rules rejected this URL.
+
+`reason` is the reason for Wget's rejection:
+* `reason == nil` if Wget accepted this URL.
+* `reason = "ALREADY_ON_BLACKLIST"`: Wget has already downloaded this URL.
+* `reason = "NON_HTTP_SCHEME"`: this is not an HTTP URL.
+* `reason = "NOT_A_RELATIVE_LINK"`: rejected by `--relative`.
+* `reason = "DOMAIN_NOT_ACCEPTED"`: rejected by `--domains` or `--exclude-domains`.
+* `reason = "IN_PARENT_DIRECTORY"`: rejected by `--no-parent`.
+* `reason = "DIRECTORY_EXCLUDED"`: rejected by `--include-directories` or `--reject-directories`.
+* `reason = "REGEX_EXCLUDED"`: rejected by `--accept-regex` or `--reject-regex`.
+* `reason = "PATTERN_EXCLUDED"`: rejected by `--accept` or `--reject`.
+* `reason = "DIFFERENT_HOST"`: rejected by (the absence of) `--span-hosts`.
+* `reason = "ROBOTS_TXT_FORBIDDEN"`: rejected by a `robots.txt` file.
+
+### Example parameters
+```
+download_child_p = {
+  ["urlpos"] = {
+    ["url"] = {
+      ["url"] = "http://www.gnu.org/graphics/bullet.gif";
+      ["scheme"] = "SCHEME_HTTP";
+      ["host"] = "www.gnu.org";
+      ["port"] = 80;
+      ["path"] = "graphics/bullet.gif";
+      ["dir"] = "graphics";
+      ["file"] = "bullet.gif";
+    };
+    ["link_expect_html"] = 0;
+    ["link_expect_css"] = 0;
+    ["link_base_p"] = 0;
+    ["link_complete_p"] = 0;
+    ["link_css_p"] = 1;
+    ["link_inline_p"] = 1;
+    ["link_refresh_p"] = 0;
+    ["link_relative_p"] = 0;
+    ["ignore_when_downloading"] = 0;
+  };
+  ["parent"] = {
+    ["url"] = "http://www.gnu.org/layout.css";
+    ["scheme"] = "SCHEME_HTTP";
+    ["host"] = "www.gnu.org";
+    ["port"] = 80;
+    ["path"] = "layout.css";
+    ["dir"] = "";
+    ["file"] = "layout.css";
+  };
+  ["depth"] = 1;
+  ["start_url_parsed"] = {
+    ["url"] = "http://www.gnu.org/software/wget/";
+    ["scheme"] = "SCHEME_HTTP";
+    ["host"] = "www.gnu.org";
+    ["port"] = 80;
+    ["path"] = "software/wget/";
+    ["dir"] = "software/wget";
+    ["file"] = "";
+  };
+  ["iri"] = {
+    ["uri_encoding"] = "utf-8";
+    ["utf8_encode"] = false;
+  };
+  ["verdict"] = true;
+  ["reason"] = "ALREADY_ON_BLACKLIST";
+};
+```
+
+
+`httploop_result`
+-----------------
+This function is called immediately after Wget finishes an HTTP request, before it handles any errors. 
+
+    wget.callbacks.httploop_result = function(url, err, http_stat)
+
+### Return value
+Return one of the following `wget.actions`:
+* `wget.actions.NOTHING`: follow the normal Wget procedure for this result.
+* `wget.actions.CONTINUE`: retry this URL.
+* `wget.actions.EXIT`: finish this URL (ignore any error).
+* `wget.actions.ABORT`: Wget will `abort()` and exit immediately.
+
+### Parameters
+The `url` and `http_stat` parameters are tables with many fields. A selection:
+
+`url` is the URL for this request:
+* `url["url"]` is the actual URL.
+
+`err` is Wget's status code for the response. It is one of those strings:
+* `NOCONERROR`, `HOSTERR`, `CONSOCKERR`, `CONERROR`, `CONSSLERR`, `CONIMPOSSIBLE`, `NEWLOCATION`, `NOTENOUGHMEM`, `CONPORTERR`, `CONCLOSED`, `FTPOK`, `FTPLOGINC`, `FTPLOGREFUSED`, `FTPPORTERR`, `FTPSYSERR`, `FTPNSFOD`, `FTPRETROK`, `FTPUNKNOWNTYPE`, `FTPRERR`, `FTPREXC`, `FTPSRVERR`, `FTPRETRINT`, `FTPRESTFAIL`, `URLERROR`, `FOPENERR`, `FOPEN_EXCL_ERR`, `FWRITEERR`, `HOK`, `HLEXC`, `HEOF`, `HERR`, `RETROK`, `RECLEVELEXC`, `FTPACCDENIED`, `WRONGCODE`, `FTPINVPASV`, `FTPNOPASV`, `CONTNOTSUPPORTED`, `RETRUNNEEDED`, `RETRFINISHED`, `READERR`, `TRYLIMEXC`, `URLBADPATTERN`, `FILEBADFILE`, `RANGEERR`, `RETRBADPATTERN`, `RETNOTSUP`, `ROBOTSOK`, `NOROBOTS`, `PROXERR`, `AUTHFAILED`, `QUOTEXC`, `WRITEFAILED`, `SSLINITFAILED`, `VERIFCERTERR`, `UNLINKERR`, `NEWLOCATION_KEEP_POST`, `CLOSEFAILED`, `WARC_ERR`, `WARC_TMP_FOPENERR`, `WARC_TMP_FWRITEERR`
+
+`httpstat` contains many useful properties of the response, among others:
+* `http_stat["statcode"]`: the HTTP status code
+
+### Example parameters
+```
+httploop_result = {
+  ["url"] = {
+    ["path"] = "software/wget/";
+    ["dir"] = "software/wget";
+    ["host"] = "www.gnu.org";
+    ["port"] = 80;
+    ["file"] = "";
+    ["scheme"] = "SCHEME_HTTP";
+    ["url"] = "http://www.gnu.org/software/wget/";
+  };
+  ["err"] = "RETRFINISHED";
+  ["http_stat"] = {
+    ["restval"] = 0;
+    ["dltime"] = 0;
+    ["local_file"] = "tmp/www.gnu.org/software/wget/index.html";
+    ["orig_file_size"] = 15194;
+    ["existence_checked"] = true;
+    ["res"] = 0;
+    ["rd_size"] = 0;
+    ["orig_file_name"] = "tmp/www.gnu.org/software/wget/index.html";
+    ["statcode"] = 200;
+    ["message"] = "OK";
+    ["contlen"] = -1;
+    ["len"] = 0;
+    ["error"] = "OK";
+    ["timestamp_checked"] = false;
+  };
+};
+```
+
+
+`get_urls`
+----------
+Called during the URL extraction for a downloaded file.
+
+    wget.callbacks.get_urls = function(file, url, is_css, iri)
+
+### Return value
+Return a table of URLs that should be added to the download queue. The table is a list with one item per URL, with the following fields:
+
+* `"url"`: the absolute URL to enqueue (mandatory).
+* `"link_expect_html"`: `1` if the result should be parsed as an HTML file.
+* `"link_expect_css"`: `1` if the result should be parsed as a CSS file.
+* `"post_data"`: a parameter string of `application/x-www-form-urlencoded` data to be posted in a POST request.
+
+Example:
+
+    local urls = {}
+    -- a normal web page
+    table.append(urls, { url="http://example.com/", link_expect_html=1 })
+    -- a css page
+    table.append(urls, { url="http://example.com/style.css", link_expect_css=1 })
+    -- an image (do not extract links)
+    table.append(urls, { url="http://example.com/image.png" })
+    -- sending a POST request
+    table.append(urls, { url="http://example.com/login", post_data="username=test&password=test" })
+
+### Parameters
+The `url` and `http_stat` parameters are tables with many fields. A selection:
+
+`file` is the local filename of the downloaded file. You can read the contents of this file to implement your own URL extractor.
+
+`url` is the URL for this request.
+
+`is_css` is `true` if this is parsed as a CSS file, `false` otherwise.
+
+`iri` gives Wget's URI encoding settings for this URL.
+
+### Example parameters
+```
+get_urls = {
+  ["file"] = "tmp/www.gnu.org/software/wget/index.html";
+  ["url"] = "http://www.gnu.org/software/wget/";
+  ["is_css"] = false;
+  ["iri"] = {
+    ["content_encoding"] = "utf-8";
+    ["uri_encoding"] = "ANSI_X3.4-1968";
+    ["utf8_encode"] = false;
+  };
+};
+```
