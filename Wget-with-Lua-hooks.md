@@ -33,7 +33,9 @@ Your script might need debugging. The `table_show.lua` library is very helpful i
 ----------------------------------
 Called during Wget initialization.
 
-    wget.callbacks.init = function()
+```lua
+wget.callbacks.init = function()
+```
 
 You can initialize counters and other Lua variables in this function, but it is often easier to place the initialization code at the top of the Lua script.
 
@@ -42,7 +44,9 @@ You can initialize counters and other Lua variables in this function, but it is 
 ----------------------------------------------------------
 Called at the end of Wget's accept/reject process. Define this function to add custom accept/reject rules.
 
-    wget.callbacks.download_child_p = function(urlpos, parent, depth, start_url_parsed, iri, verdict, reason)
+```lua
+wget.callbacks.download_child_p = function(urlpos, parent, depth, start_url_parsed, iri, verdict, reason)
+```
 
 ### Return value
 Return `true` to download, `false` to skip the current URL.
@@ -84,7 +88,7 @@ Most of the parameters to this function are tables with many fields. A selection
 * `reason == "ROBOTS_TXT_FORBIDDEN"`: rejected by a `robots.txt` file.
 
 ### Example parameters
-```
+```lua
 download_child_p = {
   ["urlpos"] = {
     ["url"] = {
@@ -139,7 +143,9 @@ download_child_p = {
 --------------------------------------------------------
 This function is called immediately after Wget finishes an HTTP request, before it handles any errors. 
 
-    wget.callbacks.httploop_result = function(url, err, http_stat)
+```lua
+wget.callbacks.httploop_result = function(url, err, http_stat)
+```
 
 ### Return value
 Return one of the following `wget.actions`:
@@ -161,7 +167,7 @@ The `url` and `http_stat` parameters are tables with many fields. A selection:
 * `http_stat["statcode"]`: the HTTP status code
 
 ### Example parameters
-```
+```lua
 httploop_result = {
   ["url"] = {
     ["path"] = "software/wget/";
@@ -197,7 +203,9 @@ httploop_result = {
 ------------------------------------------
 Called during the URL extraction for a downloaded file.
 
-    wget.callbacks.get_urls = function(file, url, is_css, iri)
+```lua
+wget.callbacks.get_urls = function(file, url, is_css, iri)
+```
 
 ### Return value
 Return a table of URLs that should be added to the download queue. The table is a list with one item per URL, with the following fields:
@@ -209,15 +217,17 @@ Return a table of URLs that should be added to the download queue. The table is 
 
 Example:
 
-    local urls = {}
-    -- a normal web page
-    table.append(urls, { url="http://example.com/", link_expect_html=1 })
-    -- a css page
-    table.append(urls, { url="http://example.com/style.css", link_expect_css=1 })
-    -- an image (do not extract links)
-    table.append(urls, { url="http://example.com/image.png" })
-    -- sending a POST request
-    table.append(urls, { url="http://example.com/login", post_data="username=test&password=test" })
+```lua
+local urls = {}
+-- a normal web page
+table.append(urls, { url="http://example.com/", link_expect_html=1 })
+-- a css page
+table.append(urls, { url="http://example.com/style.css", link_expect_css=1 })
+-- an image (do not extract links)
+table.append(urls, { url="http://example.com/image.png" })
+-- sending a POST request
+table.append(urls, { url="http://example.com/login", post_data="username=test&password=test" })
+```
 
 ### Parameters
 The `url` and `http_stat` parameters are tables with many fields. A selection:
@@ -231,7 +241,7 @@ The `url` and `http_stat` parameters are tables with many fields. A selection:
 `iri` gives Wget's URI encoding settings for this URL.
 
 ### Example parameters
-```
+```lua
 get_urls = {
   ["file"] = "tmp/www.gnu.org/software/wget/index.html";
   ["url"] = "http://www.gnu.org/software/wget/";
