@@ -21,7 +21,7 @@ You can define these four functions:
 * <a href="#callback-httploop_result">`httploop_result`</a>: retry or continue on error.
 * <a href="#callback-get_urls">`get_urls`</a>: custom URL extraction.
 
-The names of these callback functions correspond with the functions in Wget's C code that call them.
+The names of these callback functions correspond with the C functions where they are called.
 
 
 Useful tip: debugging with `table.show`
