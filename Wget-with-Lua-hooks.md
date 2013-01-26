@@ -230,8 +230,6 @@ table.append(urls, { url="http://example.com/login", post_data="username=test&pa
 ```
 
 ### Parameters
-The `url` and `http_stat` parameters are tables with many fields. A selection:
-
 `file` is the local filename of the downloaded file. You can read the contents of this file to implement your own URL extractor.
 
 `url` is the URL for this request.
