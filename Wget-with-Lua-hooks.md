@@ -24,8 +24,8 @@ You can define these four functions:
 The names of these callback functions correspond with the functions in Wget's C code that call them.
 
 
-Useful tip
-----------
+Useful tip: debugging with `table.show`
+---------------------------------------
 Your script might need debugging. The `table_show.lua` library is very helpful if you want to inspect the parameter values or your own internal tables. The example script `lua-example/print_parameters.lua` uses the `table.show` function to print the parameters.
 
 
