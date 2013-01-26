@@ -16,10 +16,10 @@ Your Lua script will get a `wget.callbacks` table. Implement your callback funct
 
 You can define these four functions:
 
-* `init`: called on initialization.
-* `download_child_p`: accept/reject URLs.
-* `httploop_result`: retry or continue on error.
-* `get_urls`: custom URL extraction.
+* <a href="#callback-init">`init`</a>: called on initialization.
+* <a href="#callback-download_child_p">`download_child_p`</a>: accept/reject URLs.
+* <a href="#callback-httploop_result">`httploop_result`</a>: retry or continue on error.
+* <a href="#callback-get_urls">`get_urls`</a>: custom URL extraction.
 
 The names of these callback functions correspond with the functions in Wget's C code that call them.
 
@@ -29,8 +29,8 @@ Useful tip
 Your script might need debugging. The `table_show.lua` library is very helpful if you want to inspect the parameter values or your own internal tables. The example script `lua-example/print_parameters.lua` uses the `table.show` function to print the parameters.
 
 
-`init`
-------
+<a name="callback-init" href="#callback-init">`init`</a>
+----------------------------------
 Called during Wget initialization.
 
     wget.callbacks.init = function()
@@ -38,8 +38,8 @@ Called during Wget initialization.
 You can initialize counters and other Lua variables in this function, but it is often easier to place the initialization code at the top of the Lua script.
 
 
-`download_child_p`
-------------------
+<a name="callback-download_child_p" href="#callback-download_child_p">`download_child_p`</a>
+----------------------------------------------------------
 Called at the end of Wget's accept/reject process. Define this function to add custom accept/reject rules.
 
     wget.callbacks.download_child_p = function(urlpos, parent, depth, start_url_parsed, iri, verdict, reason)
@@ -135,8 +135,8 @@ download_child_p = {
 ```
 
 
-`httploop_result`
------------------
+<a name="callback-httploop_result" href="#callback-httploop_result">`httploop_result`</a>
+--------------------------------------------------------
 This function is called immediately after Wget finishes an HTTP request, before it handles any errors. 
 
     wget.callbacks.httploop_result = function(url, err, http_stat)
@@ -193,8 +193,8 @@ httploop_result = {
 ```
 
 
-`get_urls`
-----------
+<a name="callback-get_urls" href="#callback-get_urls">`get_urls`</a>
+------------------------------------------
 Called during the URL extraction for a downloaded file.
 
     wget.callbacks.get_urls = function(file, url, is_css, iri)
