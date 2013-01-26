@@ -72,16 +72,16 @@ Most of the parameters to this function are tables with many fields. A selection
 
 `reason` is the reason for Wget's rejection:
 * `reason == nil` if Wget accepted this URL.
-* `reason = "ALREADY_ON_BLACKLIST"`: Wget has already downloaded this URL.
-* `reason = "NON_HTTP_SCHEME"`: this is not an HTTP URL.
-* `reason = "NOT_A_RELATIVE_LINK"`: rejected by `--relative`.
-* `reason = "DOMAIN_NOT_ACCEPTED"`: rejected by `--domains` or `--exclude-domains`.
-* `reason = "IN_PARENT_DIRECTORY"`: rejected by `--no-parent`.
-* `reason = "DIRECTORY_EXCLUDED"`: rejected by `--include-directories` or `--reject-directories`.
-* `reason = "REGEX_EXCLUDED"`: rejected by `--accept-regex` or `--reject-regex`.
-* `reason = "PATTERN_EXCLUDED"`: rejected by `--accept` or `--reject`.
-* `reason = "DIFFERENT_HOST"`: rejected by (the absence of) `--span-hosts`.
-* `reason = "ROBOTS_TXT_FORBIDDEN"`: rejected by a `robots.txt` file.
+* `reason == "ALREADY_ON_BLACKLIST"`: Wget has already downloaded this URL.
+* `reason == "NON_HTTP_SCHEME"`: this is not an HTTP URL.
+* `reason == "NOT_A_RELATIVE_LINK"`: rejected by `--relative`.
+* `reason == "DOMAIN_NOT_ACCEPTED"`: rejected by `--domains` or `--exclude-domains`.
+* `reason == "IN_PARENT_DIRECTORY"`: rejected by `--no-parent`.
+* `reason == "DIRECTORY_EXCLUDED"`: rejected by `--include-directories` or `--reject-directories`.
+* `reason == "REGEX_EXCLUDED"`: rejected by `--accept-regex` or `--reject-regex`.
+* `reason == "PATTERN_EXCLUDED"`: rejected by `--accept` or `--reject`.
+* `reason == "DIFFERENT_HOST"`: rejected by (the absence of) `--span-hosts`.
+* `reason == "ROBOTS_TXT_FORBIDDEN"`: rejected by a `robots.txt` file.
 
 ### Example parameters
 ```
