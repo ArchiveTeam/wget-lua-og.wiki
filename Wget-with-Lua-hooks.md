@@ -20,6 +20,8 @@ You can define these four functions:
 * <a href="#callback-download_child_p">`download_child_p`</a>: accept/reject URLs.
 * <a href="#callback-httploop_result">`httploop_result`</a>: retry or continue on error.
 * <a href="#callback-get_urls">`get_urls`</a>: custom URL extraction.
+* <a href="#callback-finish">`finish`</a>: called before the final cleanup.
+* <a href="#callback-before_exit">`finish`</a>: called before Wget exits.
 
 The names of these callback functions correspond with the C functions where they are called.
 
@@ -249,5 +251,73 @@ get_urls = {
     ["uri_encoding"] = "ANSI_X3.4-1968";
     ["utf8_encode"] = false;
   };
+};
+```
+
+
+<a name="callback-finish" href="#callback-finish">`finish`</a>
+--------------------------------------------------------
+This function is called when Wget has finished downloading, just after it prints the "FINISHED" summary.
+
+```lua
+wget.callbacks.finish = function(start_time, end_time, wall_time, numurls, total_downloaded_bytes, total_download_time)
+```
+
+### Parameters
+`start_time` indicates when downloading began (clock time in seconds).
+
+`end_time` indicates when downloading finished (clock time in seconds).
+
+`wall_time` is the total time in seconds (end_time - start_time).
+
+`numurls` is the number of URLs downloaded.
+
+`total_downloaded_bytes` is the number of bytes downloaded (as a floating-point number).
+
+`total_download_time` is the download time in seconds.
+
+### Example parameters
+```lua
+finish = {
+  ["start_time"] = 2.51e-07;
+  ["end_time"] = 10.670458281;
+  ["wall_time"] = 10.67045803;
+  ["numurls"] = 2;
+  ["total_downloaded_bytes"] = 7682;
+  ["total_download_time"] = 0.000822633;
+};
+```
+
+
+<a name="callback-before_exit" href="#callback-before_exit">`before_exit`</a>
+--------------------------------------------------------
+This function is called before Wget exits. Implement this function to change the exit status.
+
+```lua
+wget.callbacks.before_exit = function(exit_status, exit_status_string)
+```
+
+### Return value
+This method should return an integer exit code. Return `exit_status` or use a custom number. For convenience, `wget.exits` provides the following constants:
+* `wget.exits.SUCCESS`
+* `wget.exits.IO_FAIL`
+* `wget.exits.NETWORK_FAIL`
+* `wget.exits.SSL_AUTH_FAIL`
+* `wget.exits.SERVER_AUTH_FAIL`
+* `wget.exits.PROTOCOL_ERROR`
+* `wget.exits.SERVER_ERROR`
+* `wget.exits.UNKNOWN`
+
+### Parameters
+`exit_status` is the exit status that Wget will return.
+
+`exit_status_string` is a text version of the exit status. It is one of
+* `SUCCESS`, `IO_FAIL`, `NETWORK_FAIL`, `SSL_AUTH_FAIL`, `SERVER_AUTH_FAIL`, `PROTOCOL_ERROR`, `SERVER_ERROR`, `UNKNOWN`
+
+### Example parameters
+```lua
+before_exit = {
+  ["exit_status"] = 8;
+  ["exit_status_string"] = "SERVER_ERROR";
 };
 ```
