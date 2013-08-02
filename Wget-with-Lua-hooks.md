@@ -14,14 +14,14 @@ Implementing callback functions
 -------------------------------
 Your Lua script will get a `wget.callbacks` table. Implement your callback functions as fields of this object. Wget will call these functions during the download process. (You do not have to implement every function.)
 
-You can define these four functions:
+You can define these 6 functions:
 
 * <a href="#callback-init">`init`</a>: called on initialization.
 * <a href="#callback-download_child_p">`download_child_p`</a>: accept/reject URLs.
 * <a href="#callback-httploop_result">`httploop_result`</a>: retry or continue on error.
 * <a href="#callback-get_urls">`get_urls`</a>: custom URL extraction.
 * <a href="#callback-finish">`finish`</a>: called before the final cleanup.
-* <a href="#callback-before_exit">`finish`</a>: called before Wget exits.
+* <a href="#callback-before_exit">`before_exit`</a>: called before Wget exits.
 
 The names of these callback functions correspond with the C functions where they are called.
 
