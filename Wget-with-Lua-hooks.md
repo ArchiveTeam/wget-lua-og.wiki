@@ -14,9 +14,10 @@ Implementing callback functions
 -------------------------------
 Your Lua script will get a `wget.callbacks` table. Implement your callback functions as fields of this object. Wget will call these functions during the download process. (You do not have to implement every function.)
 
-You can define these 6 functions:
+You can define these 7 functions:
 
 * <a href="#callback-init">`init`</a>: called on initialization.
+* <a href="#callback-lookup_host">`lookup_host`</a>: called for DNS requests.
 * <a href="#callback-download_child_p">`download_child_p`</a>: accept/reject URLs.
 * <a href="#callback-httploop_result">`httploop_result`</a>: retry or continue on error.
 * <a href="#callback-get_urls">`get_urls`</a>: custom URL extraction.
@@ -40,6 +41,21 @@ wget.callbacks.init = function()
 ```
 
 You can initialize counters and other Lua variables in this function, but it is often easier to place the initialization code at the top of the Lua script.
+
+
+<a name="callback-lookup_host" href="#callback-lookup_host">`lookup_host`</a>
+----------------------------------
+Called during DNS hostname lookups.
+
+```lua
+wget.callbacks.lookup_host = function(host)
+```
+
+### Return value
+Return a string containing the resolved IP address or `nil` to use the original Wget behavior.
+
+### Parameters
+* `host` is the hostname to be resolved
 
 
 <a name="callback-download_child_p" href="#callback-download_child_p">`download_child_p`</a>
