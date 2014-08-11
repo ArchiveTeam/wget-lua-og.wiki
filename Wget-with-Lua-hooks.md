@@ -52,7 +52,7 @@ wget.callbacks.lookup_host = function(host)
 ```
 
 ### Return value
-Return a string containing the resolved IP address or `nil` to use the original Wget behavior.
+Return a string containing the resolved IP address, a new hostname string, or `nil` to use the original Wget behavior.
 
 ### Parameters
 * `host` is the hostname to be resolved
