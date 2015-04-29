@@ -1,3 +1,5 @@
+These steps haven't been verified to work correctly yet.
+
 1. git clone the project
 2. `git archive -o mywget.tar`
 3. Unpack the tar and cd into it
