@@ -238,13 +238,13 @@ Example:
 ```lua
 local urls = {}
 -- a normal web page
-table.append(urls, { url="http://example.com/", link_expect_html=1 })
+table.insert(urls, { url="http://example.com/", link_expect_html=1 })
 -- a css page
-table.append(urls, { url="http://example.com/style.css", link_expect_css=1 })
+table.insert(urls, { url="http://example.com/style.css", link_expect_css=1 })
 -- an image (do not extract links)
-table.append(urls, { url="http://example.com/image.png" })
+table.insert(urls, { url="http://example.com/image.png" })
 -- sending a POST request
-table.append(urls, { url="http://example.com/login", post_data="username=test&password=test" })
+table.insert(urls, { url="http://example.com/login", post_data="username=test&password=test" })
 ```
 
 ### Parameters
